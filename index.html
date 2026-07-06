@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskFlow - Modern Full-Stack MERN Style Task Manager App">
+  <title>TaskFlow — Smart Task Manager</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            },
+            dark: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-200 dark:bg-dark-950 dark:text-dark-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-950 relative overflow-hidden">
+    <!-- Background lights -->
+    <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <!-- Login Card -->
+    <div id="login-card" class="w-full max-w-md bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative z-10">
+      <div class="flex flex-col items-center mb-8">
+        <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-500 to-indigo-600 shadow-lg shadow-primary-500/20 mb-4">
+          <span class="text-white font-black text-xl">T</span>
+        </div>
+        <h2 class="text-2xl font-black text-white tracking-tight">Welcome Back</h2>
+        <p class="text-sm text-slate-400 mt-1.5">Sign in to manage your tasks</p>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Email Address</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <input type="email" id="login-email" required placeholder="you@example.com" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-11 pr-11 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white transition-colors">
+              <i data-lucide="eye" class="w-4 h-4 password-toggle-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 mt-2 bg-gradient-to-r from-primary-500 to-indigo-600 hover:from-primary-600 hover:to-indigo-700 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-primary-500/20 hover:shadow-primary-500/30 active:scale-[0.98]">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-8 text-center text-sm text-slate-400">
+        Don't have an account? 
+        <button onclick="switchAuthView('register')" class="font-bold text-primary-400 hover:text-primary-300 hover:underline transition-colors bg-transparent border-none cursor-pointer">Register</button>
+      </div>
+    </div>
+
+    <!-- Register Card -->
+    <div id="register-card" class="w-full max-w-md bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative z-10 hidden">
+      <div class="flex flex-col items-center mb-8">
+        <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-500 to-indigo-600 shadow-lg shadow-primary-500/20 mb-4">
+          <span class="text-white font-black text-xl">T</span>
+        </div>
+        <h2 class="text-2xl font-black text-white tracking-tight">Create Account</h2>
+        <p class="text-sm text-slate-400 mt-1.5">Sign up to get started with TaskFlow</p>
+      </div>
+
+      <form id="register-form" class="space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Full Name</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <input type="text" id="register-name" required placeholder="John Doe" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Email Address</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <input type="email" id="register-email" required placeholder="you@example.com" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input type="password" id="register-password" required minlength="6" placeholder="••••••••" class="w-full pl-11 pr-11 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+            <button type="button" onclick="togglePasswordVisibility('register-password')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white transition-colors">
+              <i data-lucide="eye" class="w-4 h-4 password-toggle-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Confirm Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input type="password" id="register-confirm" required minlength="6" placeholder="••••••••" class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border bg-white/5 border-white/10 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 mt-2 bg-gradient-to-r from-primary-500 to-indigo-600 hover:from-primary-600 hover:to-indigo-700 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-primary-500/20 hover:shadow-primary-500/30 active:scale-[0.98]">
+          Create Account
+        </button>
+      </form>
+
+      <div class="mt-8 text-center text-sm text-slate-400">
+        Already have an account? 
+        <button onclick="switchAuthView('login')" class="font-bold text-primary-400 hover:text-primary-300 hover:underline transition-colors bg-transparent border-none cursor-pointer">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP WORKSPACE SCREEN (Hidden by default, shown when user logged in) -->
+  <div id="app-screen" class="hidden min-h-screen bg-slate-50 dark:bg-dark-950 text-slate-800 dark:text-dark-100 flex flex-col transition-colors duration-200">
+    
+    <!-- Top Navbar -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-30 border-b border-slate-200/60 dark:border-dark-850/80 bg-white/70 dark:bg-dark-900/70 backdrop-blur-md flex items-center justify-between px-4 lg:px-6">
+      <div class="flex items-center gap-3">
+        <!-- Hamburger Menu Button -->
+        <button id="menu-btn" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:text-dark-400 dark:hover:text-dark-200 lg:hidden hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <!-- Logo -->
+        <a href="#" onclick="switchPageView('dashboard')" class="flex items-center gap-2">
+          <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-500 to-indigo-600 shadow-md shadow-primary-500/20">
+            <span class="text-white font-extrabold text-base">T</span>
+          </div>
+          <span class="font-extrabold tracking-tight text-lg bg-gradient-to-r from-primary-600 to-indigo-600 dark:from-primary-400 dark:to-indigo-400 bg-clip-text text-transparent">TaskFlow</span>
+        </a>
+      </div>
+
+      <!-- Right controls -->
+      <div class="flex items-center gap-3">
+        <!-- Light/Dark Mode toggle -->
+        <button id="theme-toggle-btn" class="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-dark-400 dark:hover:text-dark-200 hover:bg-slate-50 dark:hover:bg-dark-800/50 transition-colors">
+          <i data-lucide="sun" id="sun-icon" class="w-5 h-5 hidden"></i>
+          <i data-lucide="moon" id="moon-icon" class="w-5 h-5"></i>
+        </button>
+
+        <!-- User profile widget -->
+        <div class="flex items-center gap-3 pl-3 border-l border-slate-200/60 dark:border-dark-800">
+          <div class="hidden sm:flex flex-col text-right">
+            <span id="user-display-name" class="text-sm font-bold text-slate-700 dark:text-dark-200">User Name</span>
+            <span id="user-display-email" class="text-[10px] text-slate-400 dark:text-dark-400">user@example.com</span>
+          </div>
+          <div id="user-avatar" class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-100 to-indigo-200 dark:from-primary-950/40 dark:to-indigo-900/30 text-primary-700 dark:text-primary-300 font-extrabold text-sm border border-primary-200/30 dark:border-primary-800/10">
+            U
+          </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button id="logout-btn" title="Sign Out" class="p-2 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 active:scale-95 transition-all">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Side Sidebar Navigation Drawer -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-slate-900/30 dark:bg-dark-950/55 backdrop-blur-sm lg:hidden hidden"></div>
+    <aside id="app-sidebar" class="fixed top-16 bottom-0 left-0 z-40 w-64 transform -translate-x-full transition-transform duration-300 lg:translate-x-0 bg-white dark:bg-dark-900 border-r border-slate-200/60 dark:border-dark-850/80 flex flex-col justify-between">
+      <div class="flex-1 py-6 px-4 space-y-1">
+        <!-- Navigation links -->
+        <button onclick="switchPageView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-200 bg-primary-600 text-white shadow-md shadow-primary-500/10">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchPageView('tasks')" id="nav-tasks" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-200 text-slate-500 hover:text-slate-700 dark:text-dark-400 dark:hover:text-dark-200 hover:bg-slate-50 dark:hover:bg-dark-800/40">
+          <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          <span>My Tasks</span>
+        </button>
+        <button onclick="openTaskModal('add')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-200 text-slate-500 hover:text-slate-700 dark:text-dark-400 dark:hover:text-dark-200 hover:bg-slate-50 dark:hover:bg-dark-800/40">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Add Task</span>
+        </button>
+      </div>
+
+      <!-- User footer profile block -->
+      <div class="p-4 border-t border-slate-200/60 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/20">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-user-avatar" class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 font-extrabold text-base">
+            U
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span id="sidebar-user-name" class="text-sm font-bold text-slate-700 dark:text-dark-200 truncate">User Name</span>
+            <span id="sidebar-user-email" class="text-[10px] text-slate-400 dark:text-dark-400 truncate">user@example.com</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 pt-16 lg:pl-64 transition-all duration-300">
+      <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard-view" class="space-y-8">
+          <!-- Top Welcome Title -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-dark-100 tracking-tight">
+                <span id="dashboard-greeting">Good morning</span>, <span id="dashboard-user-name-title">User</span>!
+              </h1>
+              <p class="text-sm text-slate-400 dark:text-dark-400 mt-1.5">Here's the summary of your task status.</p>
+            </div>
+            <button onclick="openTaskModal('add')" class="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 active:scale-95 transition-all rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-600/30 w-full sm:w-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New Task</span>
+            </button>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Card 1 -->
+            <div class="flex items-center gap-4 p-5 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 rounded-2xl shadow-sm hover:-translate-y-1 transition-all duration-300">
+              <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-dark-400">Total Tasks</span>
+                <h4 id="stat-total" class="text-2xl font-black text-slate-800 dark:text-dark-100">0</h4>
+              </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="flex items-center gap-4 p-5 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 rounded-2xl shadow-sm hover:-translate-y-1 transition-all duration-300">
+              <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="check-circle" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-dark-400">Completed</span>
+                <h4 id="stat-completed" class="text-2xl font-black text-slate-800 dark:text-dark-100">0</h4>
+              </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="flex items-center gap-4 p-5 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 rounded-2xl shadow-sm hover:-translate-y-1 transition-all duration-300">
+              <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-dark-400">Pending</span>
+                <h4 id="stat-pending" class="text-2xl font-black text-slate-800 dark:text-dark-100">0</h4>
+              </div>
+            </div>
+            <!-- Card 4 -->
+            <div class="flex items-center gap-4 p-5 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 rounded-2xl shadow-sm hover:-translate-y-1 transition-all duration-300">
+              <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-dark-400">In Progress</span>
+                <h4 id="stat-progress" class="text-2xl font-black text-slate-800 dark:text-dark-100">0</h4>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 p-6 rounded-2xl shadow-sm">
+            <div class="flex justify-between items-center mb-2.5 text-sm font-bold text-slate-500 dark:text-dark-400">
+              <span>Overall Completion Progress</span>
+              <span id="dashboard-progress-percent" class="text-slate-700 dark:text-dark-200">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-dark-800 rounded-full overflow-hidden">
+              <div id="dashboard-progress-bar" style="width: 0%" class="h-full bg-gradient-to-r from-primary-500 to-indigo-600 shadow-primary-500/20 rounded-full shadow-inner transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+
+          <!-- Recent Tasks Row -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-800 dark:text-dark-100">Recent Tasks</h3>
+              <button onclick="switchPageView('tasks')" class="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline">View All</button>
+            </div>
+            <div id="recent-tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <!-- Rendered via JS -->
+            </div>
+            <!-- Empty state for recent tasks -->
+            <div id="recent-empty-state" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- TASKS PAGE VIEW -->
+        <div id="tasks-view" class="space-y-6 hidden">
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-dark-100 tracking-tight flex items-center gap-2">
+                My Tasks
+                <span id="tasks-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-100 text-primary-800 dark:bg-primary-950/40 dark:text-primary-400">0</span>
+              </h1>
+              <p class="text-sm text-slate-400 dark:text-dark-400 mt-1.5">Manage, filter, search and sort through your project tasks.</p>
+            </div>
+            <button onclick="openTaskModal('add')" class="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 active:scale-95 transition-all rounded-xl shadow-md shadow-primary-500/20 w-full sm:w-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>New Task</span>
+            </button>
+          </div>
+
+          <!-- Filters bar -->
+          <div class="bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 p-4 rounded-2xl shadow-sm space-y-4 lg:space-y-0 lg:flex lg:items-center lg:gap-4">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-dark-500">
+                <i data-lucide="search" class="w-4.5 h-4.5"></i>
+              </span>
+              <input type="text" id="task-search" placeholder="Search by title or description..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 placeholder-slate-400 dark:placeholder-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="filter-status" class="px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all min-w-[130px]">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+
+              <select id="filter-priority" class="px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all min-w-[130px]">
+                <option value="">All Priorities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+
+              <select id="filter-sort" class="px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all min-w-[160px]">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="due-asc">Due Date Ascending</option>
+                <option value="due-desc">Due Date Descending</option>
+              </select>
+
+              <button id="btn-clear-filters" class="p-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-dark-200 hover:bg-slate-50 dark:hover:bg-dark-800/40 rounded-xl border border-slate-200 dark:border-dark-800 transition-all">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tasks list output -->
+          <div id="tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="tasks-empty-state" class="hidden text-center py-16 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800/80 rounded-2xl p-8 shadow-sm">
+            <div class="flex items-center justify-center w-16 h-16 mb-4 mx-auto rounded-2xl bg-primary-50 dark:bg-primary-950/30 text-primary-500">
+              <i data-lucide="clipboard" class="w-8 h-8"></i>
+            </div>
+            <h3 class="mb-2 text-lg font-bold text-slate-800 dark:text-dark-100">No Tasks Found</h3>
+            <p class="max-w-xs mb-6 mx-auto text-sm text-slate-500 dark:text-dark-400">Create a task or clear filters to view items in your catalog.</p>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div id="pagination-bar" class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-1">
+            <span id="pagination-status" class="text-xs font-semibold text-slate-400 dark:text-dark-500 uppercase tracking-wider">Page 1 of 1</span>
+            <div class="flex items-center gap-1.5">
+              <button id="pagination-prev" class="p-2 rounded-xl border border-slate-200 dark:border-dark-800 text-slate-500 dark:text-dark-400 hover:bg-slate-50 dark:hover:bg-dark-800/40 disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div id="pagination-pages" class="flex items-center gap-1.5">
+                <!-- Rendered dynamically -->
+              </div>
+              <button id="pagination-next" class="p-2 rounded-xl border border-slate-200 dark:border-dark-800 text-slate-500 dark:text-dark-400 hover:bg-slate-50 dark:hover:bg-dark-800/40 disabled:opacity-40 disabled:pointer-events-none transition-colors">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT TASK MODAL -->
+  <div id="task-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="fixed inset-0 bg-slate-900/40 dark:bg-dark-950/60 backdrop-blur-sm modal-backdrop"></div>
+    <div class="relative w-full max-w-lg p-6 sm:p-8 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800 rounded-3xl shadow-2xl z-10 scale-95 opacity-0 transition-all duration-300 modal-card">
+      <button onclick="closeTaskModal()" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-dark-200 hover:bg-slate-100 dark:hover:bg-dark-800/60 transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <h3 id="task-modal-title" class="text-xl font-black text-slate-800 dark:text-dark-100 tracking-tight mb-6">Create New Task</h3>
+      
+      <form id="task-form" class="space-y-5">
+        <input type="hidden" id="task-form-id">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Task Title *</label>
+          <input type="text" id="task-title" required placeholder="e.g., Deploy updates to staging" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 placeholder-slate-400 dark:placeholder-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Description</label>
+          <textarea id="task-description" rows="3" placeholder="Provide background details or subtasks..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 placeholder-slate-400 dark:placeholder-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Priority</label>
+            <select id="task-priority" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Status</label>
+            <select id="task-status" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+              <option value="Pending" selected>Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Due Date</label>
+            <input type="date" id="task-due-date" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-dark-200 mb-2">Category</label>
+            <input type="text" id="task-category" placeholder="e.g. Work, Personal" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-800 bg-slate-50/50 dark:bg-dark-950/30 text-slate-800 dark:text-dark-100 placeholder-slate-400 dark:placeholder-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-dark-800">
+          <button type="button" onclick="closeTaskModal()" class="px-5 py-2.5 text-sm font-semibold text-slate-600 dark:text-dark-300 hover:bg-slate-50 dark:hover:bg-dark-800/60 border border-slate-200 dark:border-dark-700 rounded-xl transition-all">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl active:scale-95 transition-all">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TASK DETAILS DIALOG -->
+  <div id="details-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="fixed inset-0 bg-slate-900/40 dark:bg-dark-950/60 backdrop-blur-sm modal-backdrop"></div>
+    <div class="relative w-full max-w-lg p-6 sm:p-8 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800 rounded-3xl shadow-2xl z-10 scale-95 opacity-0 transition-all duration-300 modal-card">
+      <button onclick="closeDetailsModal()" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-dark-200 hover:bg-slate-100 dark:hover:bg-dark-800/60 transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="space-y-6">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span id="details-priority" class="px-2.5 py-0.5 text-xs font-bold rounded-lg border">Low</span>
+            <span id="details-status" class="px-2.5 py-0.5 text-xs font-bold rounded-lg border">Completed</span>
+          </div>
+          <h2 id="details-title" class="text-xl sm:text-2xl font-black text-slate-800 dark:text-dark-100 tracking-tight leading-snug">Task Title</h2>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-dark-500">Description</h4>
+          <p id="details-description" class="text-sm sm:text-base text-slate-600 dark:text-dark-300 leading-relaxed whitespace-pre-line">Description content...</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-dark-800">
+          <div class="flex items-start gap-3 p-3 bg-slate-50/50 dark:bg-dark-950/20 border border-slate-200/50 dark:border-dark-800/40 rounded-2xl">
+            <div class="p-2 rounded-xl bg-slate-100 dark:bg-dark-800 text-slate-500 dark:text-dark-400">
+              <i data-lucide="calendar" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Due Date</span>
+              <span id="details-due-date" class="text-xs font-bold text-slate-700 dark:text-dark-200">Date</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 bg-slate-50/50 dark:bg-dark-950/20 border border-slate-200/50 dark:border-dark-800/40 rounded-2xl">
+            <div class="p-2 rounded-xl bg-slate-100 dark:bg-dark-800 text-slate-500 dark:text-dark-400">
+              <i data-lucide="tag" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Category</span>
+              <span id="details-category" class="text-xs font-bold text-slate-700 dark:text-dark-200 truncate block max-w-[120px]">Category</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-dark-800">
+          <button id="details-edit-btn" class="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-dark-200 border border-slate-200 dark:border-dark-800 hover:bg-slate-50 dark:hover:bg-dark-800/40 rounded-xl active:scale-95 transition-all">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            <span>Edit</span>
+          </button>
+          <button id="details-delete-btn" class="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl active:scale-95 shadow-md shadow-red-600/10 transition-all">
+            <i data-lucide="trash" class="w-4 h-4"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="fixed inset-0 bg-slate-900/40 dark:bg-dark-950/60 backdrop-blur-sm modal-backdrop"></div>
+    <div class="relative w-full max-w-sm p-6 bg-white dark:bg-dark-900 border border-slate-200/60 dark:border-dark-800 rounded-3xl shadow-2xl z-10 scale-95 opacity-0 transition-all duration-300 modal-card">
+      <button onclick="closeDeleteModal()" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-dark-200 hover:bg-slate-100 dark:hover:bg-dark-800/60 transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex flex-col items-center text-center space-y-4">
+        <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/30 text-red-500">
+          <i data-lucide="alert-triangle" class="w-6 h-6 animate-[bounce_1s_infinite]"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 dark:text-dark-100">Delete Task?</h3>
+          <p class="mt-2 text-sm text-slate-500 dark:text-dark-400">Are you sure you want to delete this task? This action cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button onclick="closeDeleteModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-dark-300 hover:bg-slate-50 dark:hover:bg-dark-800/60 border border-slate-200 dark:border-dark-700 rounded-xl transition-all">Cancel</button>
+        <button id="delete-confirm-btn" class="px-4 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl active:scale-95 shadow-md shadow-red-600/10 transition-all">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="script.js"></script>
+</body>
+</html>
